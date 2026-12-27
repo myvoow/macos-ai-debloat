@@ -104,7 +104,7 @@ The date is only a hint: an app that opens at login, or that another app starts,
 
 ## 2. Judge
 
-Rules of thumb. Look at a number twice, five minutes apart, before you blame an app. If the Mac started less than an hour ago, say that the numbers mean little yet and measure again later.
+Rules of thumb. Processor minutes tell the past: look twice, five minutes apart, before you blame an app. If its minutes no longer rise, it is not what slows the Mac down now: say so. If the Mac started less than an hour ago, say that the numbers mean little yet and measure again later.
 
 | What | Too much when |
 |---|---|
@@ -118,14 +118,12 @@ Two questions often find the real culprit.
 
 **Which part of an app is working?** For Discord, `ps -axo time=,args= | grep '[D]iscord'` shows it: `--type=gpu-process` draws animations and video, `--type=renderer` is the page.
 
-**Who does a helper work for?** `VTDecoderXPCService` (video) or `com.apple.WebKit.WebContent` (web pages) work for another app. `ps -axo pid=,time=,comm= | grep NAME` gives the number of the busiest one: put it in the first line.
+**Who does a helper work for?** `VTDecoderXPCService` (video) or `com.apple.WebKit.WebContent` (web pages) work for another app. Run `ps -axo pid=,time=,comm= | grep NAME` twice, ten seconds apart, and put the number of the one whose time rises in the first line. If none rises, they are resting: blame nobody, and look again when the Mac is slow.
 
 ```bash
 helper=1234
 for pid in $(ps -axo pid=); do launchctl print "pid/$pid" 2>/dev/null | grep -qE "^[[:space:]]+${helper} " && ps -o comm= -p "$pid"; done
 ```
-
-On the test Mac, the busiest video decoder was working for the moving wallpaper.
 
 Heavy but normal, leave them alone:
 
@@ -174,7 +172,7 @@ curl -s https://formulae.brew.sh/api/cask/discord.json | jq -r '.artifacts[] | s
 
 Look for gains in this order:
 
-1. Apps the user no longer opens.
+1. Apps the user no longer opens. Count each one with its folders, such as `~/.name` and `~/Library/Application Support/Name`: they are often bigger than the app.
 2. Programs that start by themselves.
 3. Files that can be rebuilt: caches, updates that were downloaded and never installed (`*.ShipIt`, `*-updater`), developer downloads.
 4. Settings.
@@ -185,7 +183,7 @@ Show one table, ten lines at most, biggest gain first, with measured numbers onl
 | # | What | Cost today | What it is | What you lose | How to undo |
 |---|---|---|---|---|---|
 
-Add one line about what looks heavy but is normal. Then ask "Which numbers?" and stop.
+Leave nothing big out in silence: under the table, name every folder over 1 GB and every app over 200 MB not opened for a month that is not in it, with its size, and ask about it or say why you leave it. Add one line about what looks heavy but is normal. Then ask "Which numbers?" and stop.
 
 ## 5. Clean
 
