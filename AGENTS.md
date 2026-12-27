@@ -69,13 +69,14 @@ done
 echo "state | file | program"
 find ~/Library/LaunchAgents /Library/LaunchAgents /Library/LaunchDaemons -name '*.plist' 2>/dev/null | while IFS= read -r file; do
   program=$(plutil -extract Program raw -o - "$file" 2>/dev/null) || program=$(plutil -extract ProgramArguments.0 raw -o - "$file" 2>/dev/null) || program="?"
-  if [ "$program" = "?" ]; then state="?"; elif [ -e "$program" ] || command -v "$program" >/dev/null 2>&1; then state=ok; else state=MISSING; fi
+  if [ "$program" = "?" ]; then state="?"; elif [ ! -e "$program" ] && ! command -v "$program" >/dev/null 2>&1; then state=MISSING
+  else case "$program" in /Applications/*.app/* | ~/Applications/*.app/*) state=ok ;; *) state=LOOK ;; esac; fi
   echo "$state | $file | $program"
 done
 launchctl list | awk 'NR > 1 && $3 !~ /^(com\.apple|com\.openssh|application)\./ { print "loaded | " $3 }'
 ```
 
-`MISSING` means the program is gone and only its starter is left. `ok` only means that the program is there: check that its app still is. If the program is a shell such as `/bin/bash`, read the file to see which script it runs. Apps that open at login are in System Settings > General > Login Items & Extensions: ask the user what they see there.
+`MISSING` means the program is gone and only its starter is left. `LOOK` means the program is there, but not inside an installed app: say whose it is, and look for that app with `ls /Applications ~/Applications`. If the app is gone, its starter is a leftover too. If the program is a shell such as `/bin/bash`, read the file to see which script it runs. Apps that open at login are in System Settings > General > Login Items & Extensions: ask the user what they see there.
 
 ### Disk
 
@@ -111,7 +112,7 @@ Rules of thumb. Processor minutes tell the past: look twice, five minutes apart,
 | Processor minutes | one app used more than a quarter of the time since the Mac started (`uptime`), and the user was not working in it |
 | Processor now | over 20% for an app nobody is using |
 | Memory | the free percentage is under 20%, or more than 2 GB of swap is used |
-| Starts by itself | it is `MISSING`, or the user does not know what it is |
+| Starts by itself | it is `MISSING`, its app is gone, or the user does not know what it is |
 | Disk | less than 15% is free |
 
 Two questions often find the real culprit.
@@ -196,7 +197,7 @@ One change at a time, undo written first. Check that it worked before the next o
 | App that opens at login | the user turns it off: `open "x-apple.systempreferences:com.apple.LoginItems-Settings.extension"` | turn it on again |
 | Starter in `~/Library/LaunchAgents` or `/Library/LaunchAgents` | `launchctl bootout gui/$(id -u)/LABEL; launchctl disable gui/$(id -u)/LABEL` | `launchctl enable gui/$(id -u)/LABEL; launchctl bootstrap gui/$(id -u) FILE` |
 | Starter in `/Library/LaunchDaemons` | the same with `sudo`, and `system` in place of `gui/$(id -u)` | the same |
-| `MISSING` starter | the same, then `trash FILE` | put the file back, then as above |
+| `MISSING` starter, or one whose app is gone | the same, then `trash FILE` | put the file back, then as above |
 | Cache or downloaded update | quit the app, then `trash FOLDER` | the app makes or downloads it again |
 | Developer downloads | `brew cleanup`, `npm cache clean --force` | downloaded again when needed |
 | Setting | note `defaults read DOMAIN KEY` and `defaults read-type DOMAIN KEY`, then `defaults write` | write the old value again, or `defaults delete DOMAIN KEY` if there was none |
