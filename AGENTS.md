@@ -21,6 +21,8 @@ Order: measure, judge, look up, propose, **wait for a yes**, clean, measure agai
 
 ## 1. Measure
 
+If the Mac is slow, hot or noisy, ask when it happens: all the time, after a few hours, in one app? Run the processor and memory block at that moment, because a calm Mac can hide the culprit. If it is calm now, the processor minutes still show which open apps worked hard earlier: say so, and measure again when it happens.
+
 These commands only read. Run them one block at a time, about half a minute in all: run together, they measure each other. They were tested on macOS 26.7.1 (Intel), in bash and zsh. If macOS or your sandbox refuses one, say so instead of guessing.
 
 Do not scan Desktop, Documents, Downloads, `~/Library/Containers` or `~/Library/Group Containers`: macOS can open a permission window for each. For those, ask the user what System Settings > General > Storage says.
@@ -205,4 +207,4 @@ One change at a time, undo written first. Check that it worked before the next o
 
 ## 6. Measure again
 
-Run the commands of part 1 again, after a restart if you changed what starts by itself. Show before and after in the same units, and where the undo file is. If the difference is small, say that it is small.
+Run the commands of part 1 again in the same situation, after a restart if you changed what starts by itself. Show before and after in the same units, and where the undo file is. If the difference is small, say that it is small.
